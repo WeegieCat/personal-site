@@ -1,16 +1,30 @@
-import type { Metadata } from "next";
+import Link from "next/link";
 import Container from "@/components/ui/Container";
 import CodeRise, { PAGE_CODE_RISE } from "@/components/ui/CodeRise";
-import { getQiitaArticles } from "@/lib/qiita";
+import type { QiitaArticle } from "@/lib/qiita";
 
-export const metadata: Metadata = {
-    title: "Blog",
-    description: "Web開発や技術についての記事",
-};
+/** 1ページに並べる記事数。これを超えたら /blog/page/2 以降へ送る */
+export const ARTICLES_PER_PAGE = 20;
 
-// output: "export" のビルド時に一度だけ Qiita API を叩き、結果を静的HTMLへ焼き込む
-export default async function BlogPage() {
-    const articles = await getQiitaArticles();
+export function getPageCount(articleCount: number): number {
+    return Math.max(1, Math.ceil(articleCount / ARTICLES_PER_PAGE));
+}
+
+/** 1ページ目だけは /blog に置き、2ページ目以降を /blog/page/N にする */
+export function blogPageHref(page: number): string {
+    return page === 1 ? "/blog" : `/blog/page/${page}`;
+}
+
+interface BlogPageProps {
+    articles: QiitaArticle[];
+    /** 1始まりのページ番号 */
+    page: number;
+}
+
+export default function BlogPage({ articles, page }: BlogPageProps) {
+    const pageCount = getPageCount(articles.length);
+    const start = (page - 1) * ARTICLES_PER_PAGE;
+    const pageArticles = articles.slice(start, start + ARTICLES_PER_PAGE);
 
     return (
         <>
@@ -25,11 +39,11 @@ export default async function BlogPage() {
                     <p className='text-lg text-muted'></p>
                 </header>
 
-                {articles.length === 0 ? (
+                {pageArticles.length === 0 ? (
                     <p className='text-muted'>まだ記事がありません。</p>
                 ) : (
                     <ul className='space-y-8'>
-                        {articles.map((article) => (
+                        {pageArticles.map((article) => (
                             <li
                                 key={article.url}
                                 className='border-b border-border pb-8 last:border-0'>
@@ -66,6 +80,34 @@ export default async function BlogPage() {
                             </li>
                         ))}
                     </ul>
+                )}
+
+                {pageCount > 1 && (
+                    <nav
+                        aria-label='ページ送り'
+                        className='mt-12 flex items-center justify-center gap-6 font-bold'>
+                        {page > 1 ? (
+                            <Link
+                                href={blogPageHref(page - 1)}
+                                className='hv-underline'>
+                                ← Prev
+                            </Link>
+                        ) : (
+                            <span className='text-muted'>← Prev</span>
+                        )}
+                        <span className='text-muted'>
+                            {page} / {pageCount}
+                        </span>
+                        {page < pageCount ? (
+                            <Link
+                                href={blogPageHref(page + 1)}
+                                className='hv-underline'>
+                                Next →
+                            </Link>
+                        ) : (
+                            <span className='text-muted'>Next →</span>
+                        )}
+                    </nav>
                 )}
             </Container>
         </>
