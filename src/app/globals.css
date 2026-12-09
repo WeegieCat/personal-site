@@ -48,6 +48,7 @@
     /* duration/delayは要素ごとにJS側でinline styleとして上書きするため、ここでの値はダミー */
     --animate-code-rise: code-rise 8s linear infinite;
     --animate-skill-boil: skill-boil 2s ease-in-out infinite;
+    --animate-code-flow: code-flow 12s linear infinite;
 
     @keyframes fade-in {
         from {
@@ -101,6 +102,22 @@
         100% {
             bottom: 108%;
             opacity: 0;
+            transform: translateX(0);
+        }
+    }
+
+    /*
+     * Recent Activities のカード背景で、コード片が左端の外から右端の外へ流れる演出（CodeFlow.tsx）。
+     * left で 0→100% を進めつつ translateX で自身の幅ぶんずらし、
+     * 文字列の長さに関係なく完全に画面外から入って画面外へ抜けるようにしている。
+     */
+    @keyframes code-flow {
+        0% {
+            left: 0;
+            transform: translateX(-100%);
+        }
+        100% {
+            left: 100%;
             transform: translateX(0);
         }
     }

@@ -13,7 +13,7 @@ import { pseudoRandom } from "@/lib/pseudo-random";
 // 1行が「}」だけのような極端に短い断片は、背景に記号がぽつんと浮かんでいる
 // ようにしか見えないため、各行は必ず単体で「コードらしく」見える長さにする
 // （閉じ括弧は前の行に畳んで一行にまとめている）。
-const CODE_FRAGMENTS = [
+export const CODE_FRAGMENTS = [
     "const flame = new Particle();",
     "for (let i = 0; i < n; i++) { step(i); }",
     "  col[i].y -= speed * dt;",
