@@ -30,7 +30,7 @@ export async function getQiitaArticles(): Promise<QiitaArticle[]> {
     try {
         const token = process.env.QIITA_TOKEN;
         const res = await fetch(
-            `https://qiita.com/api/v2/users/${QIITA_USERNAME}/items?per_page=20`,
+            `https://qiita.com/api/v2/users/${QIITA_USERNAME}/items?per_page=100`,
             token ? { headers: { Authorization: `Bearer ${token}` } } : undefined
         );
         if (!res.ok) throw new Error(`Qiita API ${res.status}`);
