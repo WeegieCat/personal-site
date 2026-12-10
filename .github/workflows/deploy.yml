@@ -4,9 +4,8 @@ on:
     # Qiitaには投稿通知のWebhookがないため、定期的に再ビルドして記事を反映する
     schedule:
         - cron: "0 * * * *" # 毎時（UTC）
+    # main への push は Cloudflare の Workers Builds がデプロイするので、ここでは受けない（二重デプロイ防止）
     workflow_dispatch:
-    push:
-        branches: [main]
 
 concurrency:
     group: deploy
